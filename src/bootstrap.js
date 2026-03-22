@@ -236,7 +236,28 @@ async function importAuthors() {
   }
 }
 
+async function enableEmailConfirmation() {
+  const pluginStore = strapi.store({
+    environment: '',
+    type: 'plugin',
+    name: 'users-permissions',
+  });
+
+  const settings = await pluginStore.get({ key: 'advanced' });
+
+  await pluginStore.set({
+    key: 'advanced',
+    value: {
+      ...settings,
+      email_confirmation: true,
+    },
+  });
+}
+
 async function importSeedData() {
+  // Enable email confirmation for member registration
+  await enableEmailConfirmation();
+
   // Allow read of application content types
   await setPublicPermissions({
     article: ['find', 'findOne'],
